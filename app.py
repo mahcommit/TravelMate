@@ -7,6 +7,7 @@ from google import genai
 app = Flask(__name__)
 
 
+# Initialize database
 def init_db():
     conn = sqlite3.connect("travelmate.db")
 
@@ -14,9 +15,9 @@ def init_db():
         CREATE TABLE IF NOT EXISTS trips (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             destination TEXT NOT NULL,
-            start_date TEXT,
-            end_date TEXT,
-            budget REAL,
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            budget REAL NOT NULL,
             notes TEXT
         )
     """)
@@ -34,42 +35,28 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-# Create database table
-def create_table():
-    conn = get_db()
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS trips (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            destination TEXT NOT NULL,
-            start_date TEXT NOT NULL,
-            end_date TEXT NOT NULL,
-            budget REAL NOT NULL,
-            notes TEXT
-        )
-    """)
-
-    conn.commit()
-    conn.close()
 
 # Home page
 @app.route("/")
 def home():
     conn = get_db()
+
     trips = conn.execute(
         "SELECT * FROM trips ORDER BY id DESC"
     ).fetchall()
+
     conn.close()
 
     return render_template("index.html", trips=trips)
 
+
 # Add a new trip
 @app.route("/add", methods=["POST"])
 def add_trip():
-    destination = request.form["destination"].strip()
-    start_date = request.form["start_date"]
-    end_date = request.form["end_date"]
-    budget = request.form["budget"]
+    destination = request.form.get("destination", "").strip()
+    start_date = request.form.get("start_date", "")
+    end_date = request.form.get("end_date", "")
+    budget = request.form.get("budget", "")
     notes = request.form.get("notes", "")
 
     try:
@@ -96,8 +83,9 @@ def add_trip():
 
     return redirect(url_for("home"))
 
+
 # Delete a trip
-@app.route("/delete/<int:trip_id>")
+@app.route("/delete/<int:trip_id>", methods=["POST"])
 def delete_trip(trip_id):
     conn = get_db()
 
@@ -110,20 +98,26 @@ def delete_trip(trip_id):
 
     return redirect(url_for("home"))
 
+
+# Generate AI itinerary
 @app.route("/generate-itinerary", methods=["POST"])
 def generate_itinerary():
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
 
         destination = data.get("destination", "").strip()
         days = int(data.get("days", 3))
         budget = data.get("budget", "Not specified")
 
         if not destination:
-            return jsonify({"error": "Enter a destination."}), 400
+            return jsonify({
+                "error": "Enter a destination."
+            }), 400
 
         if days < 1 or days > 14:
-            return jsonify({"error": "Choose between 1 and 14 days."}), 400
+            return jsonify({
+                "error": "Choose between 1 and 14 days."
+            }), 400
 
         client = genai.Client()
 
@@ -152,14 +146,18 @@ def generate_itinerary():
             input=prompt
         )
 
-        return jsonify({"itinerary": response.output_text})
+        return jsonify({
+            "itinerary": response.output_text
+        })
 
     except Exception as e:
         print("Gemini error:", e)
+
         return jsonify({
             "error": "Could not generate itinerary. Please try again."
         }), 500
 
+
 if __name__ == "__main__":
-    create_table()
     app.run(debug=True)
+
