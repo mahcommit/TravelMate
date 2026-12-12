@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TravelMate | Plan Your Next Adventure</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="#" class="logo">✈ TravelMate</a>
+
+    <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#explore">Explore</a>
+        <a href="#planner">Plan Trip</a>
+        <a href="#mytrips">My Trips</a>
+    </div>
+
+    <a href="#planner" class="nav-button">Start Planning ↗</a>
+</nav>
+
+<!-- HERO SECTION -->
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <span class="tag">✦ YOUR NEXT ADVENTURE STARTS HERE</span>
+
+        <h1>
+            Explore the world.<br>
+            <span>Make memories.</span>
+        </h1>
+
+        <p>
+            Discover beautiful destinations, plan your journeys
+            and create unforgettable travel experiences.
+        </p>
+
+        <a href="#planner" class="primary-button">
+            Plan My Trip ✈
+        </a>
+
+        <div class="hero-stats">
+            <div>
+                <h3>Explore</h3>
+                <small>New destinations</small>
+            </div>
+            <div>
+                <h3>Discover</h3>
+                <small>New experiences</small>
+            </div>
+            <div>
+                <h3>Travel</h3>
+                <small>Without limits</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="hero-image">
+        <div class="floating-card">
+            🌴 Your next adventure awaits!
+        </div>
+    </div>
+
+</section>
+
+<!-- DESTINATIONS -->
+
+<section class="section" id="explore">
+
+    <div class="section-heading">
+        <span class="tag">✦ FIND YOUR INSPIRATION</span>
+        <h2>Popular destinations</h2>
+        <p>Some beautiful places to add to your bucket list.</p>
+    </div>
+
+    <div class="destination-grid">
+
+        <div class="destination-card"
+             onclick="chooseDestination('Bali')">
+            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600">
+            <div class="destination-info">
+                <h3>Bali, Indonesia</h3>
+                <p>🌴 Tropical paradise</p>
+                <span>Plan this trip ↗</span>
+            </div>
+        </div>
+
+        <div class="destination-card"
+             onclick="chooseDestination('Paris')">
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600">
+            <div class="destination-info">
+                <h3>Paris, France</h3>
+                <p>🗼 City of romance</p>
+                <span>Plan this trip ↗</span>
+            </div>
+        </div>
+
+        <div class="destination-card"
+             onclick="chooseDestination('Switzerland')">
+            <img src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600">
+            <div class="destination-info">
+                <h3>Switzerland</h3>
+                <p>🏔️ Mountain escapes</p>
+                <span>Plan this trip ↗</span>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- TRIP PLANNER -->
+
+<section class="planner-section" id="planner">
+
+    <div class="section-heading">
+        <span class="tag">✦ LET'S MAKE IT HAPPEN</span>
+        <h2>Plan your next trip</h2>
+        <p>Fill in your details and start your adventure.</p>
+    </div>
+
+    <div class="planner-box">
+
+        <form action="/add" method="POST" id="tripForm">
+
+            <div class="form-group">
+                <label>📍 Destination</label>
+                <input type="text" name="destination"
+                id="destination" placeholder="Where do you want to go?"
+                required>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>🗓️ Start Date</label>
+                    <input type="date" name="start_date"
+                    id="startDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>🗓️ End Date</label>
+                    <input type="date" name="end_date"
+                    id="endDate" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>💰 Total Budget (₹)</label>
+                <input type="number" name="budget"
+                id="budget" placeholder="Enter your budget"
+                min="1" required>
+            </div>
+
+            <div class="budget-preview" id="budgetPreview">
+                Enter your dates and budget to see your estimate.
+            </div>
+
+            <div class="form-group">
+                <label>📝 Trip Notes</label>
+                <textarea name="notes"
+                placeholder="What would you like to do on this trip?"></textarea>
+            </div>
+
+            <button type="submit" class="primary-button full-button">
+                Create My Trip ✈
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<section class="ai-planner" id="ai-planner">
+    <div class="ai-content">
+        <h2>✨ Your AI Travel Planner</h2>
+        <p>Tell us where you want to go. Gemini will create a travel itinerary for you!</p>
+
+        <form id="ai-form">
+            <input
+                type="text"
+                id="ai-destination"
+                placeholder="Enter destination (e.g. Tokyo)"
+                required
+            >
+
+            <input
+                type="number"
+                id="ai-days"
+                placeholder="Number of days"
+                min="1"
+                max="14"
+                value="3"
+                required
+            >
+
+            <input
+                type="text"
+                id="ai-budget"
+                placeholder="Your budget (e.g. ₹20,000)"
+            >
+
+            <button type="submit" id="ai-button">
+                Generate My Itinerary ✨
+            </button>
+        </form>
+
+        <div id="ai-loading" style="display:none;">
+            Creating your travel plan... 🌍
+        </div>
+
+        <div id="ai-result"></div>
+    </div>
+</section>
+
+
+<!-- SAVED TRIPS -->
+
+<section class="section" id="mytrips">
+
+    <div class="section-heading">
+        <span class="tag">✦ YOUR ADVENTURES</span>
+        <h2>My travel plans</h2>
+        <p>All your upcoming adventures in one place.</p>
+    </div>
+
+    <input type="text" id="searchTrip"
+    class="search-box" placeholder="🔍 Search your destinations...">
+
+    <div class="trip-grid" id="tripGrid">
+
+        {% for trip in trips %}
+
+        <div class="trip-card">
+
+            <div class="trip-icon">✈️</div>
+
+            <h3>{{ trip.destination }}</h3>
+
+            <p>📅 {{ trip.start_date }} → {{ trip.end_date }}</p>
+
+            <p>💰 ₹{{ "%.2f"|format(trip.budget) }}</p>
+
+            {% if trip.notes %}
+            <p class="trip-notes">{{ trip.notes }}</p>
+            {% endif %}
+
+            <a href="/delete/{{ trip.id }}"
+            class="delete-button"
+            onclick="return confirm('Delete this trip?')">
+                Delete Trip
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>🌍 No trips planned yet!</h3>
+            <p>Your next adventure is waiting. Start planning today.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<footer>
+    <h2>✈ TravelMate</h2>
+    <p>Made for explorers, dreamers and adventure seekers.</p>
+    <p>© 2026 TravelMate. All rights reserved.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
