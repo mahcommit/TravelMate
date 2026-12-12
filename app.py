@@ -6,6 +6,28 @@ from google import genai
 
 app = Flask(__name__)
 
+
+def init_db():
+    conn = sqlite3.connect("travelmate.db")
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS trips (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            destination TEXT NOT NULL,
+            start_date TEXT,
+            end_date TEXT,
+            budget REAL,
+            notes TEXT
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+init_db()
+
+
 # Connect to database
 def get_db():
     conn = sqlite3.connect("travelmate.db")
