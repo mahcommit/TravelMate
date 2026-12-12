@@ -6,11 +6,9 @@ from google import genai
 
 app = Flask(__name__)
 
-
-# Initialize database
+# Database setup
 def init_db():
     conn = sqlite3.connect("travelmate.db")
-
     conn.execute("""
         CREATE TABLE IF NOT EXISTS trips (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,7 +19,6 @@ def init_db():
             notes TEXT
         )
     """)
-
     conn.commit()
     conn.close()
 
@@ -29,14 +26,14 @@ def init_db():
 init_db()
 
 
-# Connect to database
+# Database connection
 def get_db():
     conn = sqlite3.connect("travelmate.db")
     conn.row_factory = sqlite3.Row
     return conn
 
 
-# Home page
+# Home page and dashboard
 @app.route("/")
 def home():
     conn = get_db()
@@ -47,12 +44,34 @@ def home():
 
     conn.close()
 
-    return render_template("index.html", trips=trips)
+    today = datetime.now().date().isoformat()
+
+    total_budget = sum(
+        float(trip["budget"] or 0) for trip in trips
+    )
+
+    upcoming_trips = sum(
+        1 for trip in trips
+        if trip["start_date"] and trip["start_date"] >= today
+    )
+
+    stats = {
+        "total_trips": len(trips),
+        "total_budget": total_budget,
+        "upcoming_trips": upcoming_trips
+    }
+
+    return render_template(
+        "index.html",
+        trips=trips,
+        stats=stats
+    )
 
 
-# Add a new trip
+# Add a trip
 @app.route("/add", methods=["POST"])
 def add_trip():
+
     destination = request.form.get("destination", "").strip()
     start_date = request.form.get("start_date", "")
     end_date = request.form.get("end_date", "")
@@ -87,10 +106,12 @@ def add_trip():
 # Delete a trip
 @app.route("/delete/<int:trip_id>", methods=["POST"])
 def delete_trip(trip_id):
+
     conn = get_db()
 
     conn.execute(
-        "DELETE FROM trips WHERE id = ?", (trip_id,)
+        "DELETE FROM trips WHERE id = ?",
+        (trip_id,)
     )
 
     conn.commit()
@@ -102,6 +123,7 @@ def delete_trip(trip_id):
 # Generate AI itinerary
 @app.route("/generate-itinerary", methods=["POST"])
 def generate_itinerary():
+
     try:
         data = request.get_json() or {}
 
@@ -122,7 +144,8 @@ def generate_itinerary():
         client = genai.Client()
 
         prompt = f"""
-        Create a travel itinerary for {destination}.
+        Create a practical travel itinerary for {destination}.
+
         Duration: {days} days.
         Budget: {budget}.
 
@@ -151,6 +174,7 @@ def generate_itinerary():
         })
 
     except Exception as e:
+
         print("Gemini error:", e)
 
         return jsonify({
@@ -160,4 +184,5 @@ def generate_itinerary():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
 
